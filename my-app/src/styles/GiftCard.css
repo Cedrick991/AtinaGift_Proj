@@ -1,0 +1,288 @@
+.gift-page {
+  min-height: 100svh;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background-image: url("../assets/gift/empty_bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.gift-stage {
+  --envelope-w: 1748;
+  --envelope-h: 1240;
+  --pop-width: 88%; /* tweak this to resize the pop-out */
+  --pop-bottom: 6%; /* tweak this to move it up/down */
+  width: min(92vw, 700px);
+  max-height: 82vh;
+  aspect-ratio: var(--envelope-w) / var(--envelope-h);
+  margin: 0 auto;
+  position: relative;
+  overflow: visible;
+  perspective: clamp(900px, 220vw, 1900px);
+}
+
+@media (max-width: 480px) {
+  .gift-stage {
+    width: 94vw;
+  }
+}
+
+@media (max-height: 640px) and (orientation: landscape) {
+  .gift-stage {
+    width: auto;
+    height: 78vh;
+  }
+}
+
+/* ---------- Reveal layer (sits behind the flaps) ---------- */
+.reveal-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 1;
+}
+.empty-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  user-select: none;
+}
+.pop-out-img {
+  position: absolute;
+  left: 50%;
+  bottom: var(--pop-bottom);
+  width: var(--pop-width);
+  height: auto;
+  translate: -50% 0;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.25));
+}
+.lyrics-box {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5%;
+  translate: -50% 0;
+  width: 90%;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.lyric-line {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.32em;
+  row-gap: 0.15em;
+  font-size: clamp(13px, 2.6vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.lyric-word {
+  display: inline-block;
+  transform-origin: center bottom;
+}
+.lyric-word-dim {
+  color: rgba(255, 255, 255, 0.38);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+.lyric-word-sung {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 214, 140, 0.55);
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+.lyric-word-current {
+  background: linear-gradient(180deg, #fff 10%, #ffe8b0 55%, #ffcf6b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 205, 110, 0.9))
+    drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  animation: lyric-glow-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes lyric-glow-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 5px rgba(255, 205, 110, 0.75))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 11px rgba(255, 205, 110, 1))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+  }
+}
+
+/* ---------- Closed envelope image ---------- */
+.envelope-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 10px;
+  user-select: none;
+  -webkit-user-drag: none;
+  z-index: 2;
+}
+
+/* ---------- Four triangular flaps, each showing a clipped slice
+   of the same closed-envelope image, meeting at the center ---------- */
+.flap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("../assets/gift/envelope-no-ribbon.png");
+  background-size: 100% 100%;
+  background-position: center;
+  z-index: 3;
+  border-radius: 10px;
+  backface-visibility: hidden;
+}
+.flap-top {
+  clip-path: polygon(0% 0%, 100% 0%, 50% 50%);
+  transform-origin: top center;
+}
+.flap-bottom {
+  clip-path: polygon(0% 100%, 100% 100%, 50% 50%);
+  transform-origin: bottom center;
+}
+.flap-left {
+  clip-path: polygon(0% 0%, 0% 100%, 50% 50%);
+  transform-origin: left center;
+}
+.flap-right {
+  clip-path: polygon(100% 0%, 100% 100%, 50% 50%);
+  transform-origin: right center;
+}
+
+/* ---------- Ribbon (closed state only) ---------- */
+.hint-ring {
+  position: absolute;
+  top: 50%;
+  left: 49.2%;
+  width: 14%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  pointer-events: none;
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.5);
+  z-index: 5;
+}
+.tap-label {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  translate: -50% 0;
+  font-size: clamp(11px, 2.2vw, 14px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  z-index: 5;
+}
+.ribbon-hotspot {
+  position: absolute;
+  top: 30%;
+  left: 41%;
+  width: 18%;
+  height: 40%;
+  cursor: grab;
+  touch-action: none;
+  z-index: 6;
+}
+.ribbon-hotspot:active {
+  cursor: grabbing;
+}
+.bow-frames {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.bow-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- Letter ---------- */
+.letter-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.32));
+}
+.page-fold-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 9;
+  background: linear-gradient(
+    100deg,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.18) 18%,
+    rgba(0, 0, 0, 0) 42%
+  );
+}
+.letter-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 10px;
+  user-select: none;
+}
+.close-ribbon {
+  position: absolute;
+  top: 3.8%;
+  left: 74.5%;
+  width: 20.9%;
+  height: 33.3%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: auto;
+  z-index: 10;
+}
+.close-ribbon:active {
+  cursor: grabbing;
+}
+.close-ribbon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: top center;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-stage * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
